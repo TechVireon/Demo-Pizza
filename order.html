@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Online - Demo Pizza</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Additional styles for order page */
+        .order-container {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+        
+        @media (max-width: 992px) {
+            .order-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        
+        .remove-item {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .payment-tab {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s ease;
+        }
+        
+        .payment-tab.active {
+            color: #e74c3c;
+            border-bottom-color: #e74c3c;
+        }
+        
+        .payment-tab-content {
+            display: none;
+        }
+        
+        .payment-tab-content.active {
+            display: block;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+        }
+        
+        .step-number {
+            background-color: #e74c3c;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            width: 90%;
+            max-width: 800px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            padding: 20px 30px;
+            background-color: #2c3e50;
+            color: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .close-modal {
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: #e74c3c;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .success-modal .modal-content {
+            max-width: 500px;
+            text-align: center;
+        }
+        
+        .success-icon {
+            font-size: 80px;
+            color: #4CAF50;
+            margin: 20px 0;
+        }
+        
+        .btn-copy-small {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-copy-small:hover {
+            background-color: #c0392b;
+        }
+        
+        .payment-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 10000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <header class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a href="index.html" class="logo">
+                    <i class="fas fa-pizza-slice"></i>
+                    <span>Demo Pizza</span>
+                </a>
+                <ul class="nav-menu">
+                    <li class="nav-item"><a href="index.html" class="nav-link">Home</a></li>
+                    <li class="nav-item"><a href="menu.html" class="nav-link">Menu</a></li>
+                    <li class="nav-item"><a href="about.html" class="nav-link">About</a></li>
+                    <li class="nav-item"><a href="order.html" class="nav-link active">Order Now</a></li>
+                </ul>
+                <div class="hamburger">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Order Header -->
+    <section class="order-header">
+        <div class="container">
+            <h1 class="page-title">Order Online</h1>
+            <p class="page-subtitle">Get fresh pizza delivered to your door</p>
+        </div>
+    </section>
+
+    <!-- Order Form -->
+    <section class="section order-form-section">
+        <div class="container">
+            <div class="order-container">
+                <!-- Shopping Cart -->
+                <div class="order-summary">
+                    <h2>Your Order <span id="cartCount">(0 items)</span></h2>
+                    <div class="order-items" id="orderItems">
+                        <div class="empty-order">
+                            <i class="fas fa-shopping-cart"></i>
+                            <p>Your cart is empty</p>
+                            <p>Add items from the menu</p>
+                        </div>
+                    </div>
+                    <div class="order-total">
+                        <div class="total-row">
+                            <span>Subtotal:</span>
+                            <span id="subtotal">Rs. 0</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Delivery Charge:</span>
+                            <span id="delivery">Rs. 150</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span>Total Amount:</span>
+                            <span id="total">Rs. 150</span>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-block" id="checkoutBtn" onclick="openPaymentModal()" disabled>
+                        <i class="fas fa-credit-card"></i> Proceed to Payment
+                    </button>
+                </div>
+                
+                <!-- Menu & Order Form -->
+                <div class="order-form">
+                    <h2>Select Your Pizza</h2>
+                    
+                    <div class="pizza-selector">
+                        <!-- Chicken Tikka Pizza -->
+                        <div class="pizza-option">
+                            <div class="pizza-option-img">
+                                <img src="https://images.pexels.com/photos/825661/pexels-photo-825661.jpeg" alt="Chicken Tikka Pizza">
+                            </div>
+                            <div class="pizza-option-info">
+                                <h3>Chicken Tikka Pizza</h3>
+                                <p class="pizza-desc">Spicy chicken tikka with capsicum, onions & special sauce</p>
+                                <div class="size-price">
+                                    <span class="size">Small: Rs. 750</span>
+                                    <span class="size">Medium: Rs. 1,050</span>
+                                    <span class="size">Large: Rs. 1,450</span>
+                                </div>
+                            </div>
+                            <button class="btn-add" onclick="addToCart('Chicken Tikka Pizza', 1050, 'Medium')">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                        
+                        <!-- Beef Pepperoni Pizza -->
+                        <div class="pizza-option">
+                            <div class="pizza-option-img">
+                                <img src="https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg" alt="Beef Pepperoni Pizza">
+                            </div>
+                            <div class="pizza-option-info">
+                                <h3>Beef Pepperoni Pizza</h3>
+                                <p class="pizza-desc">Halal beef pepperoni with extra cheese & olives</p>
+                                <div class="size-price">
+                                    <span class="size">Small: Rs. 800</span>
+                                    <span class="size">Medium: Rs. 1,150</span>
+                                    <span class="size">Large: Rs. 1,550</span>
+                                </div>
+                            </div>
+                            <button class="btn-add" onclick="addToCart('Beef Pepperoni Pizza', 1150, 'Medium')">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                        
+                        <!-- Afghani Special Pizza -->
+                        <div class="pizza-option">
+                            <div class="pizza-option-img">
+                                <img src="https://images.pexels.com/photos/1082343/pexels-photo-1082343.jpeg" alt="Afghani Special Pizza">
+                            </div>
+                            <div class="pizza-option-info">
+                                <h3>Afghani Special Pizza</h3>
+                                <p class="pizza-desc">Chicken, beef, mushrooms, olives & special Afghani spices</p>
+                                <div class="size-price">
+                                    <span class="size">Small: Rs. 850</span>
+                                    <span class="size">Medium: Rs. 1,200</span>
+                                    <span class="size">Large: Rs. 1,650</span>
+                                </div>
+                            </div>
+                            <button class="btn-add" onclick="addToCart('Afghani Special Pizza', 1200, 'Medium')">
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Size Selector -->
+                    <div class="size-selector">
+                        <h3>Select Size</h3>
+                        <div class="size-options">
+                            <button class="size-btn active" onclick="selectSize('Medium')">Medium</button>
+                            <button class="size-btn" onclick="selectSize('Small')">Small</button>
+                            <button class="size-btn" onclick="selectSize('Large')">Large</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Delivery Information -->
+                    <h3>Delivery Information</h3>
+                    <form id="deliveryForm">
+                        <div class="form-group">
+                            <input type="text" id="customerName" placeholder="Your Full Name" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" id="customerPhone" placeholder="Phone Number (03XX-XXXXXXX)" required>
+                        </div>
+                        <div class="form-group">
+                            <textarea id="customerAddress" placeholder="Complete Delivery Address" rows="3" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Delivery Time</label>
+                            <select id="deliveryTime">
+                                <option value="asap">As soon as possible</option>
+                                <option value="30min">In 30 minutes</option>
+                                <option value="1hour">In 1 hour</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Payment Method -->
+                        <div class="form-group">
+                            <label>Payment Method</label>
+                            <div class="payment-method-selector">
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="cod" checked>
+                                    <span class="payment-label">
+                                        <i class="fas fa-money-bill-wave"></i> Cash on Delivery
+                                    </span>
+                                </label>
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="jazzcash">
+                                    <span class="payment-label">
+                                        <i class="fas fa-mobile-alt"></i> JazzCash
+                                    </span>
+                                </label>
+                                <label class="payment-option">
+                                    <input type="radio" name="paymentMethod" value="easypaisa">
+                                    <span class="payment-label">
+                                        <i class="fas fa-wallet"></i> Easypaisa
+                                    </span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-primary btn-block" onclick="processOrder()">
+                            <i class="fas fa-check"></i> Place Order
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Complete Your Payment</h2>
+                <span class="close-modal" onclick="closePaymentModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <!-- Order Summary -->
+                <div class="payment-instructions">
+                    <h3>Order Summary</h3>
+                    <div id="modalOrderSummary"></div>
+                    <div class="total-amount-modal">
+                        <strong>Total Amount to Pay: <span id="modalTotalAmount">Rs. 0</span></strong>
+                    </div>
+                </div>
+                
+                <!-- Payment Tabs -->
+                <div class="payment-tabs">
+                    <button class="payment-tab active" onclick="openPaymentTab('jazzcash')">
+                        <i class="fas fa-mobile-alt"></i> JazzCash
+                    </button>
+                    <button class="payment-tab" onclick="openPaymentTab('easypaisa')">
+                        <i class="fas fa-wallet"></i> Easypaisa
+                    </button>
+                    <button class="payment-tab" onclick="openPaymentTab('cod')">
+                        <i class="fas fa-money-bill-wave"></i> Cash on Delivery
+                    </button>
+                </div>
+                
+                <!-- JazzCash Tab -->
+                <div id="jazzcashTab" class="payment-tab-content active">
+                    <div class="payment-guide">
+                        <h4><i class="fas fa-mobile-alt"></i> How to Pay with JazzCash</h4>
+                        <div class="steps">
+                            <div class="step">
+                                <span class="step-number">1</span>
+                                <p>Open <strong>JazzCash App</strong> on your phone</p>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">2</span>
+                                <p>Go to <strong>Send Money</strong> option</p>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">3</span>
+                                <p>Enter our JazzCash number: 
+                                    <strong class="highlight">0300-1234567</strong>
+                                    <button class="btn-copy-small" onclick="copyToClipboard('03001234567')">Copy</button>
+                                </p>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">4</span>
+                                <p>Enter amount: <strong class="highlight" id="jazzcashAmount">Rs. 0</strong></p>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">5</span>
+                                <p>Enter your PIN and complete transaction</p>
+                            </div>
+                        </div>
+                        
+                        <div class="transaction-form">
+                            <h4>Enter Transaction Details</h4>
+                            <div class="form-group">
+                                <input type="text" id="jazzcashNumber" placeholder="Your JazzCash Number (03XX-XXXXXXX)" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="jazzcashTransactionId" placeholder="Transaction ID from JazzCash" required>
+                            </div>
+                            <button class="btn btn-primary" onclick="verifyPayment('jazzcash')">
+                                <i class="fas fa-check-circle"></i> Verify Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Easypaisa Tab -->
+                <div id="easypaisaTab" class="payment-tab-content">
+                    <div class="payment-guide">
+                        <h4><i class="fas fa-wallet"></i> How to Pay with Easypaisa</h4>
+                        <div class="steps">
+                            <div class="step">
+                                <span class="step-number">1</span>
+                                <p>Open <strong>Easypaisa App</strong> on your phone</p>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">2</span>
+                                <p>Go to <strong>Send Money</strong> option</p>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">3</span>
+                                <p>Enter our Easypaisa number: 
+                                    <strong class="highlight">0312-3456789</strong>
+                                    <button class="btn-copy-small" onclick="copyToClipboard('03123456789')">Copy</button>
+                                </p>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">4</span>
+                                <p>Enter amount: <strong class="highlight" id="easypaisaAmount">Rs. 0</strong></p>
+                            </div>
+                            <div class="step">
+                                <span class="step-number">5</span>
+                                <p>Enter your PIN and complete transaction</p>
+                            </div>
+                        </div>
+                        
+                        <div class="transaction-form">
+                            <h4>Enter Transaction Details</h4>
+                            <div class="form-group">
+                                <input type="text" id="easypaisaNumber" placeholder="Your Easypaisa Number (03XX-XXXXXXX)" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="easypaisaTransactionId" placeholder="Transaction ID from Easypaisa" required>
+                            </div>
+                            <button class="btn btn-primary" onclick="verifyPayment('easypaisa')">
+                                <i class="fas fa-check-circle"></i> Verify Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- COD Tab -->
+                <div id="codTab" class="payment-tab-content">
+                    <div class="payment-guide">
+                        <h4><i class="fas fa-money-bill-wave"></i> Cash on Delivery</h4>
+                        <div class="cod-info">
+                            <p>Pay when you receive your order at your doorstep</p>
+                            <div class="cod-details">
+                                <p><strong>Delivery Address:</strong> <span id="codAddress">Not specified</span></p>
+                                <p><strong>Amount to Pay:</strong> <span id="codAmount">Rs. 0</span></p>
+                                <p><strong>Expected Delivery Time:</strong> 30-45 minutes</p>
+                            </div>
+                            <div class="note">
+                                <i class="fas fa-info-circle"></i>
+                                <p>Please keep exact amount ready for delivery person. We accept cash only for COD orders.</p>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="confirmCOD()">
+                            <i class="fas fa-check"></i> Confirm COD Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal success-modal">
+        <div class="modal-content">
+            <div class="success-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h2>Order Successful!</h2>
+            <div class="success-details">
+                <p>Your order has been placed successfully</p>
+                <p><strong>Order ID:</strong> <span id="orderId">DP-</span></p>
+                <p><strong>Total Amount:</strong> <span id="successAmount">Rs. 0</span></p>
+                <p><strong>Estimated Delivery:</strong> 30-45 minutes</p>
+                <p>You will receive SMS confirmation shortly</p>
+                <div class="order-summary-success" id="orderSummarySuccess"></div>
+            </div>
+            <div class="success-actions">
+                <button class="btn btn-primary" onclick="printReceipt()">
+                    <i class="fas fa-print"></i> Print Receipt
+                </button>
+                <button class="btn btn-secondary" onclick="goToHome()">
+                    <i class="fas fa-home"></i> Back to Home
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-col">
+                    <h3>Demo Pizza</h3>
+                    <p>Serving delicious pizzas since 2010. Fresh ingredients, authentic taste.</p>
+                </div>
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="index.html">Home</a></li>
+                        <li><a href="menu.html">Menu</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                        <li><a href="order.html">Order Online</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h3>Contact & Payment</h3>
+                    <p><i class="fas fa-phone"></i> 042-1234567</p>
+                    <p><i class="fas fa-mobile-alt"></i> JazzCash: 0300-1234567</p>
+                    <p><i class="fas fa-wallet"></i> Easypaisa: 0312-3456789</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 Demo Pizza. All rights reserved. | Prices in Pakistani Rupees</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Shopping Cart Variables
+        let cartItems = [];
+        let cartTotal = 0;
+        const deliveryFee = 150;
+        let selectedSize = 'Medium';
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCartFromStorage();
+            updateCartDisplay();
+            updateCheckoutButton();
+        });
+
+        // Load cart from localStorage
+        function loadCartFromStorage() {
+            const savedCart = localStorage.getItem('demoPizzaCart');
+            if (savedCart) {
+                const cartData = JSON.parse(savedCart);
+                cartItems = cartData.items || [];
+                cartTotal = cartData.total || 0;
+            }
+        }
+
+        // Save cart to localStorage
+        function saveCartToStorage() {
+            const cartData = {
+                items: cartItems,
+                total: cartTotal
+            };
+            localStorage.setItem('demoPizzaCart', JSON.stringify(cartData));
+        }
+
+        // Add item to cart
+        function addToCart(name, price, size) {
+            const item = {
+                id: Date.now() + Math.random(),
+                name: `${name} (${size})`,
+                price: price,
+                size: size
+            };
+            
+            cartItems.push(item);
+            cartTotal += price;
+            
+            // Update display
+            updateCartDisplay();
+            updateCheckoutButton();
+            saveCartToStorage();
+            
+            // Show notification
+            showNotification(`${name} added to cart!`);
+        }
+
+        // Remove item from cart
+        function removeFromCart(itemId) {
+            const itemIndex = cartItems.findIndex(item => item.id === itemId);
+            if (itemIndex !== -1) {
+                cartTotal -= cartItems[itemIndex].price;
+                cartItems.splice(itemIndex, 1);
+                
+                updateCartDisplay();
+                updateCheckoutButton();
+                saveCartToStorage();
+                
+                showNotification('Item removed from cart');
+            }
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            const orderItems = document.getElementById('orderItems');
+            const subtotalElement = document.getElementById('subtotal');
+            const totalElement = document.getElementById('total');
+            const cartCount = document.getElementById('cartCount');
+            
+            // Update cart count
+            cartCount.textContent = `(${cartItems.length} ${cartItems.length === 1 ? 'item' : 'items'})`;
+            
+            // Update subtotal and total
+            subtotalElement.textContent = `Rs. ${cartTotal}`;
+            const total = cartTotal + deliveryFee;
+            totalElement.textContent = `Rs. ${total}`;
+            
+            // Update order items list
+            if (cartItems.length === 0) {
+                orderItems.innerHTML = `
+                    <div class="empty-order">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Your cart is empty</p>
+                        <p>Add items from the menu</p>
+                    </div>
+                `;
+            } else {
+                let itemsHTML = '';
+                cartItems.forEach(item => {
+                    itemsHTML += `
+                        <div class="cart-item">
+                            <div class="item-details">
+                                <h4>${item.name}</h4>
+                                <p>Rs. ${item.price}</p>
+                            </div>
+                            <div class="item-actions">
+                                <button class="remove-item" onclick="removeFromCart(${item.id})">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                orderItems.innerHTML = itemsHTML;
+            }
+        }
+
+        // Update checkout button state
+        function updateCheckoutButton() {
+            const checkoutBtn = document.getElementById('checkoutBtn');
+            checkoutBtn.disabled = cartItems.length === 0;
+        }
+
+        // Select size function
+        function selectSize(size) {
+            selectedSize = size;
+            
+            // Update button states
+            document.querySelectorAll('.size-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.textContent.includes(size)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <div class="notification-content">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            // Add to page
+            document.body.appendChild(notification);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        document.body.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Open payment modal
+        function openPaymentModal() {
+            if (cartItems.length === 0) {
+                showNotification('Please add items to your cart first!');
+                return;
+            }
+            
+            // Validate customer info
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const address = document.getElementById('customerAddress').value.trim();
+            
+            if (!name || !phone || !address) {
+                showNotification('Please fill in all delivery information');
+                return;
+            }
+            
+            // Update modal content
+            updateModalContent();
+            
+            // Show modal
+            document.getElementById('paymentModal').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+
+        // Close payment modal
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // Update modal content
+        function updateModalContent() {
+            const total = cartTotal + deliveryFee;
+            
+            // Update order summary
+            let summaryHTML = '<div class="modal-order-items">';
+            cartItems.forEach(item => {
+                summaryHTML += `
+                    <div class="modal-order-item">
+                        <span>${item.name}</span>
+                        <span>Rs. ${item.price}</span>
+                    </div>
+                `;
+            });
+            summaryHTML += '</div>';
+            document.getElementById('modalOrderSummary').innerHTML = summaryHTML;
+            
+            // Update total amounts
+            document.getElementById('modalTotalAmount').textContent = `Rs. ${total}`;
+            document.getElementById('jazzcashAmount').textContent = `Rs. ${total}`;
+            document.getElementById('easypaisaAmount').textContent = `Rs. ${total}`;
+            document.getElementById('codAmount').textContent = `Rs. ${total}`;
+            
+            // Update COD address
+            const address = document.getElementById('customerAddress').value;
+            document.getElementById('codAddress').textContent = address;
+        }
+
+        // Open payment tab
+        function openPaymentTab(tabName) {
+            // Remove active class from all tabs
+            document.querySelectorAll('.payment-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab contents
+            document.querySelectorAll('.payment-tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Add active class to clicked tab
+            const clickedTab = Array.from(document.querySelectorAll('.payment-tab')).find(tab => 
+                tab.getAttribute('onclick') && tab.getAttribute('onclick').includes(tabName)
+            );
+            if (clickedTab) {
+                clickedTab.classList.add('active');
+            }
+            
+            // Add active class to corresponding content
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+        }
+
+        // Copy to clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification('Number copied to clipboard!');
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+            });
+        }
+
+        // Verify payment
+        function verifyPayment(method) {
+            let number, transactionId;
+            
+            if (method === 'jazzcash') {
+                number = document.getElementById('jazzcashNumber').value.trim();
+                transactionId = document.getElementById('jazzcashTransactionId').value.trim();
+            } else {
+                number = document.getElementById('easypaisaNumber').value.trim();
+                transactionId = document.getElementById('easypaisaTransactionId').value.trim();
+            }
+            
+            // Validation
+            if (!number || !transactionId) {
+                showNotification('Please fill in all required fields');
+                return;
+            }
+            
+            // Simulate payment processing
+            showNotification('Processing your payment...');
+            
+            // Simulate API call delay
+            setTimeout(() => {
+                showSuccessModal(method);
+            }, 1500);
+        }
+
+        // Confirm COD order
+        function confirmCOD() {
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+            
+            if (paymentMethod !== 'cod') {
+                showNotification('Please select Cash on Delivery as payment method');
+                return;
+            }
+            
+            showSuccessModal('cod');
+        }
+
+        // Show success modal
+        function showSuccessModal(paymentMethod) {
+            // Generate order ID
+            const orderId = 'DP-' + new Date().getFullYear() + '-' + 
+                           String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+            
+            // Get customer info
+            const customerName = document.getElementById('customerName').value;
+            const customerPhone = document.getElementById('customerPhone').value;
+            const total = cartTotal + deliveryFee;
+            
+            // Update success modal
+            document.getElementById('orderId').textContent = orderId;
+            document.getElementById('successAmount').textContent = `Rs. ${total}`;
+            
+            // Update order summary in success modal
+            let summaryHTML = '<h4>Order Details:</h4>';
+            cartItems.forEach(item => {
+                summaryHTML += `<p>${item.name}: Rs. ${item.price}</p>`;
+            });
+            summaryHTML += `<p><strong>Delivery: Rs. ${deliveryFee}</strong></p>`;
+            document.getElementById('orderSummarySuccess').innerHTML = summaryHTML;
+            
+            // Close payment modal and open success modal
+            closePaymentModal();
+            document.getElementById('successModal').style.display = 'block';
+            
+            // Save order
+            saveOrder(orderId, customerName, customerPhone, paymentMethod, total);
+            
+            // Clear cart
+            clearCart();
+        }
+
+        // Save order
+        function saveOrder(orderId, name, phone, paymentMethod, total) {
+            const order = {
+                id: orderId,
+                items: cartItems,
+                total: total,
+                customer: { name, phone },
+                paymentMethod: paymentMethod,
+                date: new Date().toISOString(),
+                status: 'pending'
+            };
+            
+            // Save to localStorage
+            const orders = JSON.parse(localStorage.getItem('demoPizzaOrders') || '[]');
+            orders.push(order);
+            localStorage.setItem('demoPizzaOrders', JSON.stringify(orders));
+            
+            // Save order ID for receipt
+            localStorage.setItem('lastOrderId', orderId);
+        }
+
+        // Clear cart
+        function clearCart() {
+            cartItems = [];
+            cartTotal = 0;
+            updateCartDisplay();
+            updateCheckoutButton();
+            localStorage.removeItem('demoPizzaCart');
+        }
+
+        // Print receipt
+        function printReceipt() {
+            const orderId = document.getElementById('orderId').textContent;
+            const total = document.getElementById('successAmount').textContent;
+            
+            const printContent = `
+                <html>
+                <head>
+                    <title>Demo Pizza Receipt</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; }
+                        .receipt { max-width: 400px; margin: 0 auto; }
+                        .header { text-align: center; color: #e74c3c; }
+                        .details { margin: 20px 0; }
+                        .item { display: flex; justify-content: space-between; margin: 5px 0; }
+                        .total { font-weight: bold; font-size: 18px; margin-top: 10px; }
+                        .thank-you { text-align: center; margin-top: 20px; }
+                    </style>
+                </head>
+                <body>
+                    <div class="receipt">
+                        <h2 class="header">Demo Pizza</h2>
+                        <hr>
+                        <p><strong>Order ID:</strong> ${orderId}</p>
+                        <p><strong>Date:</strong> ${new Date().toLocaleString()}</p>
+                        <hr>
+                        <h3>Order Details:</h3>
+                        <div class="details">
+                            ${cartItems.map(item => `
+                                <div class="item">
+                                    <span>${item.name}</span>
+                                    <span>Rs. ${item.price}</span>
+                                </div>
+                            `).join('')}
+                            <div class="item">
+                                <span>Delivery Charge</span>
+                                <span>Rs. ${deliveryFee}</span>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="item total">
+                            <span>Total Amount:</span>
+                            <span>${total}</span>
+                        </div>
+                        <hr>
+                        <div class="thank-you">
+                            <p>Thank you for your order!</p>
+                            <p>Expected delivery: 30-45 minutes</p>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        // Go to home page
+        function goToHome() {
+            window.location.href = 'index.html';
+        }
+
+        // Process order from main form
+        function processOrder() {
+            // Validate form
+            const name = document.getElementById('customerName').value.trim();
+            const phone = document.getElementById('customerPhone').value.trim();
+            const address = document.getElementById('customerAddress').value.trim();
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+            
+            if (!name || !phone || !address) {
+                showNotification('Please fill in all delivery information');
+                return;
+            }
+            
+            if (cartItems.length === 0) {
+                showNotification('Please add items to your cart');
+                return;
+            }
+            
+            // Open payment modal
+            openPaymentModal();
+            
+            // Switch to selected payment tab
+            setTimeout(() => {
+                openPaymentTab(paymentMethod);
+            }, 100);
+        }
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const paymentModal = document.getElementById('paymentModal');
+            const successModal = document.getElementById('successModal');
+            
+            if (event.target === paymentModal) {
+                closePaymentModal();
+            }
+            if (event.target === successModal) {
+                document.getElementById('successModal').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
